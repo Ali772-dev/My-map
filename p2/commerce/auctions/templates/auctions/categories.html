@@ -1,0 +1,37 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+<h2>Categories</h2>
+
+<ul>
+    {% for code, name in categories %}
+        <li>
+            <a href="{% url 'categories' %}?category={{ code }}">{{ name }}</a>
+        </li>
+    {% endfor %}
+</ul>
+
+{% if selected_category %}
+    <hr>
+    <h3>Listings in {{ selected_category|title }}</h3>
+    <div class="row">
+        {% for listing in listings %}
+        <div class="col-md-4">
+            <div class="card mb-3">
+                {% if listing.image %}
+                    <img src="{{ listing.image.url }}" class="card-img-top" alt="{{ listing.title }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ listing.title }}</h5>
+                    <p class="card-text">${{ listing.starting_bid }}</p>
+                    <a href="{% url 'listing' listing.id %}" class="btn btn-primary">View</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="margin-left: 5ch;">No listings in this category.</p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% endblock %}

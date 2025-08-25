@@ -1,0 +1,26 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+<h2>Active Listings</h2>
+
+<div class="row">
+    {% for listing in listings %}
+    <div class="col-md-4">
+        <div class="card mb-3">
+            {% if listing.image %}
+                <img src="{{ listing.image.url }}" class="card-img-top" alt="{{ listing.title }}">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ listing.title }}</h5>
+                <p>Starting Bid: ${{ listing.starting_bid }}</p>
+                {% if listing.current_bid %}
+                    <p><strong>Current Bid: ${{ listing.current_bid }}</strong></p>
+                {% endif %}
+                <a href="{% url 'listing' listing.id %}" class="btn btn-primary">View</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

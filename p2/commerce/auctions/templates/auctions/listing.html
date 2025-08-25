@@ -1,0 +1,123 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+<div style="text-align:center; margin-top:20px;">
+
+    <h2 style="font-size:32px;">{{ product.title }}</h2>
+
+    {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.title }}" 
+            style="display:block; margin:20px auto; max-width:600px; width:100%; height:auto; border-radius:10px;">
+    {% endif %}
+
+    <p style="font-size:20px;"><strong>Description:</strong> {{ product.description }}</p>
+    <p style="font-size:20px;"><strong>First Bid:</strong> ${{ product.starting_bid }}</p>
+    <p style="font-size:20px;"><strong>Current Bid:</strong> 
+        {% if product.current_bid %}
+            ${{ product.current_bid }}
+        {% else %}
+            No bids yet
+        {% endif %}
+    </p>
+
+    {% if not product.is_active %}
+        {% if product.winner %}
+            <p style="font-size:20px; color:green;"><strong>Auction Closed!</strong> Winner: {{ product.winner.username }}</p>
+        {% else %}
+            <p style="font-size:20px; color:red;"><strong>Auction Closed!</strong> No bids were placed.</p>
+        {% endif %}
+    {% endif %}
+
+    {% if messages %}
+    <ul style="list-style:none; padding:0;">
+        {% for message in messages %}
+            {% if message.tags == "error" %}
+                <li style="color:red; font-size:16px;">{{ message }}</li>
+            {% else %}
+                <li style="color:green; font-size:16px;">{{ message }}</li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Close Auction button (only for creator and active listing) -->
+    {% if request.user == product.creator and product.is_active %}
+    <form method="post" style="margin-top:20px;">
+        {% csrf_token %}
+        <button type="submit" name="close_auction" style="font-size:16px; padding:5px 10px; background-color:red; color:white;">
+            Close Auction
+        </button>
+    </form>
+    {% endif %}
+
+    <!-- Bid form (hide if listing closed) -->
+    {% if product.is_active %}
+    <form method="post" style="margin-top:20px;">
+        {% csrf_token %}
+        <input type="number" step="0.01" name="bid" placeholder="Enter your bid" required
+               style="font-size:16px; padding:5px; width:200px;">
+        <button type="submit" name="bid_submit" style="font-size:16px; padding:5px 10px;">Place Bid</button>
+    </form>
+    {% endif %}
+
+    <!-- Watchlist toggle -->
+    <form method="post" style="margin:20px 0;">
+        {% csrf_token %}
+        {% if in_watchlist %}
+            <button type="submit" name="watchlist_submit" style="font-size:16px; padding:5px 10px; background-color:red; color:white;">
+                Remove from Watchlist
+            </button>
+        {% else %}
+            <button type="submit" name="watchlist_submit" style="font-size:16px; padding:5px 10px;">
+                Add to Watchlist
+            </button>
+        {% endif %}
+    </form>
+
+    <!-- Bid History -->
+    <div style="text-align:left; max-width:700px; margin:20px auto;">
+        <h3 style="font-size:22px;">Bid History:</h3>
+        {% if bids %}
+            <ul style="list-style:none; padding:0;">
+                {% for bid in bids %}
+                    <li>{{ bid.bidder.username }} bid ${{ bid.amount }} on {{ bid.created_at|date:"Y-m-d H:i" }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No bids yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Comment form -->
+    <div style="text-align:left; max-width:700px; margin:40px auto 0 auto;">
+        <h3 style="font-size:22px;">Leave a Comment:</h3>
+        <form method="post" style="margin-bottom:20px;">
+            {% csrf_token %}
+            <textarea name="comment" rows="3" style="width:100%; font-size:16px;" placeholder="Write your comment..."></textarea>
+            <button type="submit" name="comment_submit" style="margin-top:5px; font-size:16px; padding:5px 10px;">Add Comment</button>
+        </form>
+
+        <h3 style="font-size:22px;">Comments:</h3>
+        {% if comments %}
+            <ul style="list-style:none; padding:0;">
+                {% for comment in comments %}
+                    <li style="border-bottom:1px solid #ccc; margin-bottom:10px; padding-bottom:5px;">
+                        <strong>{{ comment.user.username }}</strong> 
+                        <small>{{ comment.created_at|date:"Y-m-d H:i" }}</small>
+                        <p>{{ comment.content }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No comments yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<div style="margin-top:40px; text-align:left;">
+    <hr style="border:1px solid #000; margin-bottom:10px;">
+    <p style="font-size:18px;"><strong>Seller:</strong> {{ product.seller_name }}</p>
+    <p style="font-size:18px;"><strong>Phone:</strong> {{ product.phone_number }}</p>
+</div>
+{% endblock %}
