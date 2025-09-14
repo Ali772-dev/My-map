@@ -1,0 +1,194 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title>My Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        #map { width: 100%; height: 100vh; }
+
+        /* Sidebar */
+        #sidebar {
+            display: none;
+            position: absolute;
+            left: 0;
+            top: 470px;
+            bottom: 0;
+            width: 310px;
+            background: #fff;
+            border-right: 1px solid #ddd;
+            z-index: 500;
+            padding: 15px;
+            overflow-y: auto;
+            box-shadow: 3px 0 8px rgba(0,0,0,0.2);
+            border-radius: 0 8px 8px 0;
+            transition: all 0.3s;
+        }
+
+        #sidebar .close-btn {
+            position: absolute;
+            top: 8px;
+            right: 0px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 20px;
+            border: none;
+            background: none;
+        }
+
+        #place-photos img {
+            max-width: 100%;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        #place-info h3 {
+            margin: 5px 0;
+            color: #333;
+        }
+
+        #place-info p {
+            margin: 3px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* Navbar - yuxarı sağda sabit, horizontal */
+        .navbar {
+            position: fixed;
+            top: 100px;
+            right: 10px;
+            padding: 6px 10px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: nowrap; /* aşağıya doğru uzanmasın */
+            overflow-x: auto;  /* lazım olanda sağdan sola sürüşdür */
+        }
+
+        .navbar span, .navbar a, .navbar button {
+            font-size: 14px;
+            padding: 4px 8px;
+            white-space: nowrap;
+        }
+
+        .navbar a:hover, .navbar button:hover { background-color: #eee; }
+
+        /* Favorit simgesi - SOL YUXARI sabit */
+        .favorite-btn {
+            position: fixed;
+            top: 52px;
+            right: 10px;
+            padding: 8px 12px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            font-size: 18px;
+            text-decoration: none;
+            color: red;
+            z-index: 1000;
+        }
+
+        /* “Mənim mövqeyim” düyməsi */
+        #my-location-btn {
+            position: fixed;
+            bottom: 150px;
+            right: 4px;
+            z-index: 1000;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #my-location-btn img {
+            width: 36px;
+            height: 36px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            /* Sidebar genişliyi */
+            #sidebar { width: 90%; }
+
+            /* Navbar elementləri - 20% kiçildilmiş, horizontal qalır */
+            .navbar span, .navbar a, .navbar button {
+                font-size: 80%; /* 20% kiçiltmə */
+                padding: 3px 6px;
+            }
+
+            /* Logo ikonları - 10% kiçiltmə */
+            .favorite-btn, #my-location-btn {
+                transform: scale(0.9);  /* 10% kiçiltmə */
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </div>
+
+    <!-- Favorit düyməsi -->
+    {% if user.is_authenticated %}
+        <a href="{% url 'favorites' %}" class="favorite-btn" title="Favoritləri gör">❤️</a>
+    {% endif %}
+
+    <!-- Mənim mövqeyim düyməsi -->
+    <button id="my-location-btn" title="Mənim mövqeyim">
+        <img src="{% static 'locations/maps-and-flags.png' %}" alt="Mənim mövqeyim">
+    </button>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <button class="close-btn" onclick="hideSidebar()">✕</button>
+        <div id="sidebar-content">
+            <div id="place-photos"></div>
+            <div id="place-info">
+                <h3 id="place-name">Mekan adı</h3>
+                <p id="place-address">Ünvan</p>
+                <p id="place-phone"></p>
+                <p id="place-coords"></p>
+            </div>
+            <button id="sidebar-favorite-btn">❤️ Favoritə əlavə et</button>
+            <button id="sidebar-directions-btn" style="margin-top:10px;background-color:#4CAF50;color:white;">🗺️ Yol Tarifi</button>
+            <div id="route-info" style="margin-top:10px; display:none;">
+                <h4>Yol Tarifi</h4>
+                <p id="driving-info">Avtomobil: -</p>
+                <p id="walking-info">Piyada: -</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map -->
+    <div id="map"></div>
+
+    <!-- JS faylı -->
+    <script src="{% static 'locations/map.js' %}"></script>
+
+    <!-- Google Maps API -->
+    <script
+        src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&libraries=places&callback=initMap"
+        async
+        defer>
+    </script>
+</body>
+</html>

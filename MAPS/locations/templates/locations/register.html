@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Mobil uyğunluq üçün -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .register-wrapper {
+            width: 350px;       /* Desktop üçün ölçü */
+            max-width: 90%;     /* Kiçik ekranlarda adaptiv */
+        }
+
+        .register-container {
+            background-color: #fff;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+        }
+
+        .register-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .register-container input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .register-container input:focus {
+            border-color: #4285f4;
+            outline: none;
+            box-shadow: 0 0 3px rgba(66, 133, 244, 0.5);
+        }
+
+        .register-container button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .register-container button:hover {
+            background-color: #357ae8;
+        }
+
+        .error-message {
+            color: red;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        /* 📱 Mobil üçün */
+        @media (max-width: 768px) {
+            .register-wrapper {
+                width: 90%;
+                max-width: 420px; /* Mobil üçün daha böyük qutu */
+            }
+
+            .register-container {
+                padding: 50px 25px; /* Daha geniş padding */
+            }
+
+            .register-container h2 {
+                font-size: 22px;
+            }
+
+            .register-container input,
+            .register-container button {
+                font-size: 16px;
+                padding: 14px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-wrapper">
+        <div class="register-container">
+            <h2>Register</h2>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="error-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="text" name="username" placeholder="First Name" required>
+                <input type="text" name="surname" placeholder="Last Name">
+                <input type="password" name="password" placeholder="Password" required>
+                <input type="password" name="password2" placeholder="Confirm Password" required>
+                <button type="submit">Next</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

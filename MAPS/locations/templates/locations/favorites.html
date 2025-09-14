@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title>Seçilmiş yerlər</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f9f9f9;
+        }
+
+        h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #d63031;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        li {
+            background: #fff;
+            margin: 0 5px 16px 5px;
+            padding: 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        strong {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .coords {
+            font-size: 15px; /* default ölçü */
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .description {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        img.photo {
+            max-width: 90%;
+            height: auto;
+            margin: 8px 0;
+            border-radius: 8px;
+        }
+
+        .actions {
+            margin-top: 10px;
+        }
+
+        button.delete-btn, button.go-map-btn {
+            padding: 8px 14px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button.delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        button.go-map-btn {
+            background-color: #007bff;
+            color: white;
+        }
+
+        a.back-link {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #007bff;
+            font-size: 16px;
+        }
+
+        /* 📱 Telefon ölçüsündə koordinatları 5% böyüt */
+        @media screen and (max-width: 600px) {
+            .coords {
+                font-size: 16px; /* 15px → 5% böyüdü */
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>❤️ Seçilmiş yerlər</h2>
+    <ul>
+        {% for fav in favorites %}
+            <li>
+                <strong>{{ fav.name }}</strong>
+                <div class="coords">Lat: {{ fav.latitude }}, Lng: {{ fav.longitude }}</div>
+                {% if fav.description %}
+                    <div class="description">{{ fav.description }}</div>
+                {% endif %}
+                {% if fav.photo_url %}
+                    <img src="{{ fav.photo_url }}" class="photo"/>
+                {% endif %}
+                <div class="actions">
+                    <button class="delete-btn" data-id="{{ fav.id }}">❌</button>
+                    <button class="go-map-btn" data-lat="{{ fav.latitude }}" data-lng="{{ fav.longitude }}">🗺️ Xəritədə göstər</button>
+                </div>
+            </li>
+        {% empty %}
+            <li id="empty-message">Hələ favorit yoxdur.</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'map' %}" class="back-link">⬅ Geri Xəritəyə</a>
+
+    <script src="{% static 'locations/favorites.js' %}"></script>
+</body>
+</html>
